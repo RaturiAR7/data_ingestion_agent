@@ -34,6 +34,7 @@ def get_schema(file_path):
     }
 
     submit_response = requests.post(url, json=payload, headers=HEADERS)
+     # raise_for_status() ensures that if Databricks returns an error, raise an exception
     submit_response.raise_for_status()
 
     submitted_run = submit_response.json()
