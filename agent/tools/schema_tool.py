@@ -3,7 +3,7 @@ import json
 
 import requests
 from config import DATABRICKS_HOST, HEADERS, CLUSTER_ID
-from tools.monitor_tool import wait_for_run
+from tools.monitor_tool import wait_for_run, get_run_error_diagnostics
 
 
 def _parse_notebook_result(result):
@@ -44,7 +44,8 @@ def get_schema(file_path):
     state = completed_run.get("state", {})
 
     if state.get("result_state") != "SUCCESS":
-        raise RuntimeError(f"Schema job failed: {state}")
+        error_details = get_run_error_diagnostics(run_id)
+        raise RuntimeError(f"Schema job failed: {state.get('result_state', 'UNKNOWN')}\nDetails:\n{error_details}")
 
     output_url = f"{DATABRICKS_HOST}/api/2.1/jobs/runs/get-output?run_id={run_id}"
     output_response = requests.get(output_url, headers=HEADERS)
